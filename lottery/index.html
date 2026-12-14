@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<title>วงล้อสุ่มจับฉลาก 2 ชั้น</title>
+<style>
+:root{--purple:#7c3aed;--pink:#ec4899;--ink:#241b35;--muted:#746b80;--line:#eee8f5;--bg:#faf7ff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#f7efff,#fff8fb 55%,#f4f7ff);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.wrap{max-width:900px;margin:auto;padding:18px 14px 40px}
+header{text-align:center;padding:12px 4px 18px}
+h1{font-size:clamp(24px,6vw,34px);margin:0 0 6px;color:#5925a8}
+.sub{color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:8px;margin:10px 0 16px}
+.tab{flex:1;border:1px solid #e7dff0;background:#fff;border-radius:14px;padding:12px 8px;font-weight:700;color:#685b78}
+.tab.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 8px 28px #4820780d;margin-bottom:14px}
+.hidden{display:none!important}
+label{display:block;font-weight:700;margin:0 0 8px}
+textarea,input{width:100%;border:1px solid #ded5e9;border-radius:12px;padding:12px;font:inherit;outline:none;background:#fff}
+textarea{min-height:120px;resize:vertical;line-height:1.55}
+textarea:focus,input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #7c3aed18}
+.help{font-size:12px;color:var(--muted);margin-top:7px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:0;border-radius:14px;padding:13px 16px;font:700 15px system-ui;cursor:pointer}
+.primary{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 5px 14px #7c3aed30}
+.secondary{background:#f2ecfa;color:#5925a8}
+.danger{background:#fff0f3;color:#be2450}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.wheelbox{text-align:center}
+.wheelwrap{position:relative;width:min(100%,440px);aspect-ratio:1;margin:6px auto 14px}
+canvas{width:100%;height:100%;display:block}
+.pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:25px solid #27163c;z-index:3;filter:drop-shadow(0 2px 2px #0003)}
+.centerlabel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:25%;height:25%;border-radius:50%;background:#fff;border:5px solid #fff;box-shadow:0 2px 12px #241b3540;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:clamp(10px,2.8vw,14px);color:#5925a8;pointer-events:none;line-height:1.2}
+.wheelkey{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.result{background:#fff8e8;border:1px solid #f8df9b;border-radius:16px;padding:14px;text-align:center;margin:14px 0}
+.result strong{font-size:20px;color:#8a4b00}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#f8f4fc;border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;color:#672db1}
+.stat span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:#766984;font-size:12px}
+.pill{display:inline-block;background:#f1e9ff;color:#682eb4;padding:4px 9px;border-radius:20px;font-size:12px}
+.rowhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:#8a8094;font-size:12px;padding:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.panel{padding:14px}.wrap{padding:12px 10px 28px}.stats{gap:6px}.stat{padding:10px 4px}}
+
+/* Cute two-wheel illustrated theme */
+body{background:radial-gradient(circle at 10% 5%,#fff1f8 0 12%,transparent 34%),radial-gradient(circle at 95% 18%,#e9f4ff 0 13%,transparent 35%),linear-gradient(160deg,#fff8ed,#fff0f7 52%,#f0f5ff)}
+.wrap{max-width:980px}
+header h1{display:inline-block;padding:8px 24px 12px;border:4px solid #9b5b21;border-radius:24px;background:linear-gradient(#ffdf91,#d99543);color:#6b310e;text-shadow:0 2px #fff1c9,0 3px 0 #a75d21;box-shadow:0 6px 0 #a85e27,0 10px 18px #8a4d2726}
+.sub{font-weight:700;color:#81547a}
+.panel{border:2px solid #f5d9ed;border-radius:24px;box-shadow:0 8px 0 #f3d9eb,0 12px 25px #8d5b8b12}
+.tab{position:relative;z-index:5;touch-action:manipulation;border:2px solid #ead8f2;border-radius:18px;background:#fff9ff}
+.tab.active{background:linear-gradient(135deg,#a855f7,#ec4899);border-color:#d879d7}
+.wheels-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:12px 0}
+.wheel-card{border-radius:24px;padding:12px 10px 16px;border:3px solid #fff;box-shadow:0 5px 0 #e6cce8,0 10px 22px #6e3b7814;text-align:center}
+.name-wheel{background:linear-gradient(160deg,#fff1f7,#ffe1ee)}
+.category-wheel{background:linear-gradient(160deg,#f0f5ff,#e1edff)}
+.wheel-ribbon{display:inline-block;border-radius:18px;padding:9px 15px;margin:0 0 8px;background:linear-gradient(#f7c77b,#c47b32);border:3px solid #8b4d20;color:#fff;text-shadow:0 2px 2px #65320c;font-weight:900;font-size:clamp(15px,3vw,20px);box-shadow:0 4px 0 #9a5827}
+.wheelwrap{position:relative;width:min(100%,390px);aspect-ratio:1;margin:4px auto 12px}
+canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 5px 4px #6b47752b)}
+.pointer{top:-2px;border-left:15px solid transparent;border-right:15px solid transparent;border-top:29px solid #ef4444;filter:drop-shadow(0 2px 2px #8c2442)}
+.centerlabel{width:25%;height:25%;overflow:hidden;border:6px solid #fff;box-shadow:0 0 0 4px #e9a2c9,0 4px 12px #5b315333;background:#fff}
+.centerlabel img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.gift-center{font-size:clamp(32px,7vw,58px);background:radial-gradient(circle,#fff 35%,#ffe4a8 36%);border-color:#fff;box-shadow:0 0 0 4px #8db8f4,0 4px 12px #5b315333}
+.spin-name,.spin-category{position:relative;z-index:5;touch-action:manipulation;width:min(100%,270px);border-radius:24px;color:white;font-size:17px;padding:14px 18px;border:3px solid #fff;box-shadow:0 5px 0 #a83e75,0 8px 14px #6b345322}
+.spin-name{background:linear-gradient(135deg,#fb5da8,#e52c83)}
+.spin-category{background:linear-gradient(135deg,#4ea5ff,#2864dc);box-shadow:0 5px 0 #244ca8,0 8px 14px #294a8b22}
+.spin-name:disabled,.spin-category:disabled{opacity:.48;filter:grayscale(.45)}
+.primary{background:linear-gradient(135deg,#fb5da8,#9b5de5)}
+.secondary{background:#f4eaff;color:#683c9c;border:2px solid #e6d4f7}
+.result{border:2px solid #f6d27d;border-radius:20px;background:linear-gradient(135deg,#fff8dc,#fff0c4)}
+.stats .stat{border:2px solid #f0e0f5;border-radius:18px;background:#fffaff}
+.stat b{color:#a24bc0}
+.pill{background:#fce4f1;color:#a42f75}
+@media(max-width:620px){
+ .wheels-grid{grid-template-columns:1fr;gap:14px}
+ .wheel-card{padding:10px 8px 14px}
+ .wheelwrap{width:min(100%,340px)}
+ .wrap{padding:12px 9px 28px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🎡 วงล้อสุ่มจับฉลาก</h1>
+  <div class="sub">วงนอกสุ่มชื่อ · วงในสุ่มหมวดของขวัญ</div>
+</header>
+
+<div class="tabs">
+  <button type="button" class="tab active" id="setupTab" onclick="showTab('setup')">ตั้งค่ารายชื่อ</button>
+  <button class="tab" id="playTab" onclick="showTab('play')">เริ่มหมุนวงล้อ</button>
+  <button class="tab" id="summaryTab" onclick="showTab('summary')">สรุปผล</button>
+</div>
+
+<section id="setup" class="panel">
+  <div class="grid">
+    <div>
+      <label for="names">👥 รายชื่อผู้ร่วมจับฉลาก</label>
+      <textarea id="names" placeholder="พิมพ์ชื่อคนละบรรทัด&#10;เช่น&#10;เอ&#10;บี&#10;ซี"></textarea>
+      <div class="help">ชื่อที่สุ่มได้แล้วจะถูกนำออกทันที ไม่สุ่มซ้ำ</div>
+    </div>
+    <div>
+      <label for="cats">🎁 หมวดหมู่ของขวัญ</label>
+      <textarea id="cats" placeholder="พิมพ์หมวดละบรรทัด&#10;เช่น&#10;ของกิน&#10;ของใช้&#10;ของฮา&#10;ของแปลก"></textarea>
+      <div class="help">หมวดจะไม่ถูกลบระหว่างสุ่ม และระบบจะนับจำนวนคนในแต่ละหมวดให้ตอนจบ</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+    <button type="button" class="btn primary" onclick="startGame()">บันทึกและเริ่มเกม</button>
+    <button type="button" class="btn secondary" onclick="loadExample()">ใส่ตัวอย่าง</button>
+  </div>
+</section>
+
+<section id="play" class="hidden">
+  <div class="panel wheelbox">
+    <div class="stats">
+      <div class="stat"><b id="remaining">0</b><span>คนที่ยังไม่สุ่ม</span></div>
+      <div class="stat"><b id="played">0</b><span>สุ่มแล้ว</span></div>
+      <div class="stat"><b id="categoryCount">0</b><span>หมวดหมู่</span></div>
+    </div>
+    <div class="wheels-grid">
+      <div class="wheel-card name-wheel">
+        <div class="wheel-ribbon">👥 วงล้อรายชื่อ</div>
+        <div class="wheelwrap">
+          <div class="pointer"></div>
+          <canvas id="nameWheel" width="700" height="700"></canvas>
+          <div class="centerlabel"><img alt="การ์ตูนยิ้ม" src="data:image/webp;base64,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"></div>
+        </div>
+        <button type="button" class="btn spin-name" id="spinNameBtn" onclick="spinName()">🎀 หมุนสุ่มชื่อ</button>
+      </div>
+      <div class="wheel-card category-wheel">
+        <div class="wheel-ribbon">🎁 วงล้อหมวดของขวัญ</div>
+        <div class="wheelwrap">
+          <div class="pointer"></div>
+          <canvas id="categoryWheel" width="700" height="700"></canvas>
+          <div class="centerlabel gift-center">🎁</div>
+        </div>
+        <button type="button" class="btn spin-category" id="spinCatBtn" onclick="spinCategory()" disabled>🎉 หมุนสุ่มหมวด</button>
+      </div>
+    </div>
+    <div class="wheelkey">
+      <span><i class="dot" style="background:#8b5cf6"></i>วงนอก: รายชื่อ</span>
+      <span><i class="dot" style="background:#f59e0b"></i>วงใน: หมวดหมู่</span>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      <button type="button" class="btn secondary" onclick="showTab('summary')">📋 ดูผลสรุป</button>
+    </div>
+    <div id="result" class="result hidden"><div class="small">ผลการสุ่มรอบล่าสุด</div><strong id="resultName"></strong><div id="resultCat" style="margin-top:5px"></div></div>
+    <div class="small" id="status">ตั้งค่ารายชื่อและหมวดหมู่ก่อนเริ่มเล่น</div>
+  </div>
+  <div class="panel">
+    <div class="rowhead"><b>ผลที่สุ่มได้แล้ว</b><span class="pill" id="resultTotal">0 รายการ</span></div>
+    <div id="historyEmpty" class="small">ยังไม่มีผลการสุ่ม</div>
+    <div style="overflow-x:auto"><table id="historyTable" class="hidden"><thead><tr><th>#</th><th>ชื่อ</th><th>หมวดของขวัญ</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+  </div>
+</section>
+
+<section id="summary" class="panel hidden">
+  <div class="rowhead"><b>📊 สรุปจำนวนคนในแต่ละหมวด</b><span class="pill" id="summaryDone">ยังไม่เริ่ม</span></div>
+  <div class="stats">
+    <div class="stat"><b id="sumPeople">0</b><span>จำนวนคนทั้งหมด</span></div>
+    <div class="stat"><b id="sumAssigned">0</b><span>สุ่มแล้ว</span></div>
+    <div class="stat"><b id="sumLeft">0</b><span>เหลือ</span></div>
+  </div>
+  <div style="overflow-x:auto"><table><thead><tr><th>หมวดหมู่</th><th>จำนวนคน</th><th>รายชื่อ</th></tr></thead><tbody id="summaryBody"><tr><td colspan="3" class="small">ยังไม่มีข้อมูล</td></tr></tbody></table></div>
+  <div class="actions" style="margin-top:16px">
+    <button type="button" class="btn secondary" onclick="showTab('play')">กลับไปวงล้อ</button>
+    <button type="button" class="btn danger" onclick="resetGame()">เริ่มใหม่ทั้งหมด</button>
+  </div>
+</section>
+<footer>ข้อมูลเก็บไว้ในหน้าเว็บนี้บนเครื่องที่เปิดใช้งาน · ถ้าปิดหน้าเว็บระหว่างเล่น ผลอาจไม่ถูกเก็บไว้</footer>
+</div>
+
+<script>
+let allNames=[], remainingNames=[], categories=[], allCategories=[], results=[], spinning=false, outerAngle=0, innerAngle=0, pendingName=null;
+const colors=['#8b5cf6','#ec4899','#0ea5e9','#10b981','#f59e0b','#f97316','#6366f1','#14b8a6','#d946ef','#84cc16'];
+function showTab(id){
+ ['setup','play','summary'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
+ ['setupTab','playTab','summaryTab'].forEach((x,i)=>document.getElementById(x).classList.toggle('active',['setup','play','summary'][i]===id));
+ if(id==='summary')renderSummary();
+}
+function lines(id){return document.getElementById(id).value.split(/\n|,/).map(x=>x.trim()).filter(Boolean)}
+function loadExample(){
+ document.getElementById('names').value=['เอ','บี','ซี','ดี','อี','เอฟ','จี','เอช'].join('\n');
+ document.getElementById('cats').value=['ของกิน','ของใช้','ของฮา','ของสวยงาม','ของแปลก'].join('\n');
+}
+function startGame(){
+ const n=lines('names'), c=lines('cats');
+ if(n.length<1||c.length<1){alert('กรุณาใส่รายชื่ออย่างน้อย 1 คน และหมวดหมู่อย่างน้อย 1 หมวด');return}
+ if(new Set(n).size!==n.length){alert('พบชื่อซ้ำ กรุณาตรวจสอบรายชื่อก่อนเริ่ม');return}
+ if(new Set(c).size!==c.length){alert('พบหมวดหมู่ซ้ำ กรุณาตรวจสอบหมวดหมู่ก่อนเริ่ม');return}
+ allNames=[...n];remainingNames=[...n];categories=[...c];allCategories=[...c];results=[];outerAngle=0;innerAngle=0;pendingName=null;
+ document.getElementById('result').classList.add('hidden');
+ showTab('play');updateUI();drawWheel();
+}
+function drawOneWheel(canvasId, items, angle, palette, textColor){
+ const cv=document.getElementById(canvasId),ctx=cv.getContext('2d'),cx=350,cy=350,r=335;
+ ctx.clearRect(0,0,700,700);
+ if(!items.length){
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle='#f5edf9';ctx.fill();
+  ctx.fillStyle='#8c7b9c';ctx.font='bold 26px system-ui';ctx.textAlign='center';ctx.fillText('หมดแล้ว!',cx,cy);
+  return;
+ }
+ const step=2*Math.PI/items.length;
+ items.forEach((item,i)=>{
+  const start=-Math.PI/2+angle+i*step,end=start+step;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();
+  ctx.fillStyle=palette[i%palette.length];ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.stroke();
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(start+step/2);
+  ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=textColor;
+  ctx.font='bold '+Math.max(17,Math.min(30,300/items.length))+'px system-ui';
+  let t=String(item);if(t.length>16)t=t.slice(0,15)+'…';
+  ctx.shadowColor='#fff';ctx.shadowBlur=3;ctx.fillText(t,r-28,0);ctx.restore();
+ });
+ ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=15;ctx.stroke();
+ ctx.beginPath();ctx.arc(cx,cy,r-9,0,Math.PI*2);ctx.strokeStyle=canvasId==='nameWheel'?'#ec4899':'#4285ed';ctx.lineWidth=10;ctx.stroke();
+}
+function drawWheel(){
+ drawOneWheel('nameWheel',remainingNames,outerAngle,['#f9a8d4','#fbcfe8','#fda4af','#c4b5fd','#a5f3fc','#fde68a'],'#56304f');
+ drawOneWheel('categoryWheel',categories,innerAngle,['#93c5fd','#c4b5fd','#f9a8d4','#fde68a','#a7f3d0','#fdba74'],'#26375b');
+}
+function pickIndex(angle,count){
+ const step=2*Math.PI/count;
+ let a=((Math.PI*1.5-angle)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+ return Math.floor(a/step)%count;
+}
+function animateWheel(which, selectedIndex, count, done){
+ if(spinning)return;
+ spinning=true;
+ document.getElementById('spinNameBtn').disabled=true;
+ document.getElementById('spinCatBtn').disabled=true;
+ const step=2*Math.PI/count;
+ const current=which==='name'?outerAngle:innerAngle;
+ const target=- (selectedIndex+.5)*step;
+ const extra=2*Math.PI*(5+Math.floor(Math.random()*3));
+ const delta=((target-current)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+ const end=current+extra+delta;
+ const duration=3600,begin=performance.now();
+ function frame(now){
+  const t=Math.min(1,(now-begin)/duration),ease=1-Math.pow(1-t,4);
+  const angle=current+(end-current)*ease;
+  if(which==='name')outerAngle=angle;else innerAngle=angle;
+  drawWheel();
+  if(t<1)requestAnimationFrame(frame);
+  else{
+   if(which==='name')outerAngle=((end%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+   else innerAngle=((end%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+   spinning=false;drawWheel();done();
+  }
+ }
+ requestAnimationFrame(frame);
+}
+function spinName(){
+ if(spinning||pendingName)return;
+ if(!remainingNames.length){alert('สุ่มครบทุกคนแล้ว! ดูสรุปผลได้เลย');showTab('summary');return}
+ const idx=Math.floor(Math.random()*remainingNames.length);
+ animateWheel('name',idx,remainingNames.length,()=>{
+  pendingName=remainingNames.splice(idx,1)[0];
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('resultName').textContent='👤 '+pendingName;
+  document.getElementById('resultCat').textContent='ต่อไปกดหมุนวงในเพื่อสุ่มหมวดของขวัญ';
+  document.getElementById('spinCatBtn').disabled=false;
+  document.getElementById('spinNameBtn').disabled=true;
+  document.getElementById('status').textContent='ได้ชื่อ '+pendingName+' แล้ว กรุณาหมุนวงในเพื่อเลือกหมวด';
+  updateUI();
+ });
+}
+function spinCategory(){
+ if(spinning||!pendingName)return;
+ if(!categories.length){alert('หมวดหมู่ครบโควตา 2 คนทั้งหมดแล้ว กรุณาเพิ่มหมวดหมู่หรือเริ่มใหม่');return}
+ const idx=Math.floor(Math.random()*categories.length);
+ animateWheel('category',idx,categories.length,()=>{
+  const cat=categories[idx];
+  results.push({name:pendingName,cat});
+  const assignedCount=results.filter(r=>r.cat===cat).length;
+  if(assignedCount>=2){
+   categories=categories.filter(item=>item!==cat);
+  }
+  document.getElementById('resultName').textContent='👤 '+pendingName;
+  document.getElementById('resultCat').textContent='🎁 ได้หมวด: '+cat;
+  pendingName=null;
+  document.getElementById('spinNameBtn').disabled=remainingNames.length===0||categories.length===0;
+  document.getElementById('spinCatBtn').disabled=true;
+  updateUI();drawWheel();
+  if(!remainingNames.length)document.getElementById('status').textContent='สุ่มครบทุกคนแล้ว! ดูสรุปจำนวนคนแต่ละหมวดได้เลย';
+  else if(!categories.length)document.getElementById('status').textContent='หมวดหมู่ครบโควตา 2 คนทั้งหมดแล้ว กรุณาเพิ่มหมวดหมู่หรือเริ่มใหม่';
+  else document.getElementById('status').textContent=assignedCount>=2?'หมวด '+cat+' ครบ 2 คนแล้ว ถูกนำออกจากวงล้อ พร้อมสุ่มคนถัดไป':'บันทึกผลแล้ว พร้อมสุ่มชื่อคนถัดไป';
+ });
+}
+function updateUI(){
+ document.getElementById('remaining').textContent=remainingNames.length;
+ document.getElementById('played').textContent=results.length;
+ document.getElementById('categoryCount').textContent=categories.length;
+ document.getElementById('resultTotal').textContent=results.length+' รายการ';
+ document.getElementById('historyEmpty').classList.toggle('hidden',results.length>0);
+ document.getElementById('historyTable').classList.toggle('hidden',results.length===0);
+ document.getElementById('historyBody').innerHTML=results.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td><span class="pill">${esc(r.cat)}</span></td></tr>`).join('');
+ document.getElementById('spinNameBtn').disabled=spinning||remainingNames.length===0||!!pendingName||categories.length===0;
+ document.getElementById('spinCatBtn').disabled=spinning||!pendingName;
+ if(!pendingName && remainingNames.length) document.getElementById('status').textContent=`เหลืออีก ${remainingNames.length} คน พร้อมสุ่มชื่อคนถัดไป`;
+ else if(!remainingNames.length && !pendingName) document.getElementById('status').textContent='สุ่มครบทุกคนแล้ว!';
+}
+function renderSummary(){
+ const counts=allCategories.map(cat=>({cat,people:results.filter(r=>r.cat===cat).map(r=>r.name)}));
+ document.getElementById('sumPeople').textContent=allNames.length;
+ document.getElementById('sumAssigned').textContent=results.length;
+ document.getElementById('sumLeft').textContent=remainingNames.length;
+ document.getElementById('summaryDone').textContent=remainingNames.length?'กำลังดำเนินการ':'ครบทุกคนแล้ว';
+ document.getElementById('summaryBody').innerHTML=counts.map(x=>`<tr><td>${esc(x.cat)}</td><td><b>${x.people.length}</b> คน</td><td>${x.people.length?x.people.map(esc).join(', '):'—'}</td></tr>`).join('')||'<tr><td colspan="3">ยังไม่มีข้อมูล</td></tr>';
+}
+function resetGame(){
+ if(!confirm('ต้องการล้างผลทั้งหมดและกลับไปตั้งค่าใหม่ใช่ไหม?'))return;
+ allNames=[];remainingNames=[];categories=[];allCategories=[];results=[];pendingName=null;document.getElementById('names').value='';document.getElementById('cats').value='';showTab('setup');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+drawWheel();
+// Mobile tap fallback: bind controls directly as well as inline handlers.
+window.addEventListener('DOMContentLoaded',()=>{
+ const bind=(id,fn)=>{const el=document.getElementById(id);if(el){el.addEventListener('click',fn);el.addEventListener('touchend',e=>{e.preventDefault();fn();},{passive:false});}};
+ // Use click only for browsers that synthesize click after touch; avoid double firing on touch devices.
+ const touchCapable=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+ if(touchCapable){
+  document.querySelectorAll('button[onclick]').forEach(btn=>{
+   const original=btn.getAttribute('onclick');
+   btn.addEventListener('touchend',e=>{e.preventDefault();if(!btn.disabled){Function(original)();}},{passive:false});
+  });
+ }
+});
+</script>
+</body>
+</html>
