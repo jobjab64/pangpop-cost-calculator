@@ -76,11 +76,38 @@ const guides=[
 {title:'ลูกเกด',subtitle:'สูตรทดลอง • ขนมปัง 10 แผ่น (ชื่อสูตรแก้ไขได้)',ingredients:[['ขนมปังแผ่น','10 แผ่น'],['Zest Gold','25 กรัม'],['น้ำตาลทรายขาว','50 กรัม'],['กลูโคสไซรัป','10 กรัม'],['น้ำเปล่า','10 กรัม'],['ลูกเกด','15–20 กรัม']],steps:['หั่นขนมปังเป็นลูกเต๋า แล้วคั่วในกระทะไฟอ่อนจนแห้งและกรอบทั่ว พักไว้','ถ้าลูกเกดชื้น ให้ซับผิวให้แห้งและหั่นชิ้นเล็ก','เคี่ยวน้ำตาล น้ำ และกลูโคสไซรัปจนละลายและเป็นสีอำพันอ่อน','ลดไฟ ใส่ Zest Gold คนให้เข้ากัน','ใส่ขนมปังลงคลุกให้เคลือบทั่ว แล้วปิดไฟ','ใส่ลูกเกด คลุกกระจายให้ทั่วโดยไม่บดลูกเกด','เทลงถาด แยกชิ้นและพักให้เย็นสนิทก่อนบรรจุ'],warning:'ลูกเกดมีความชื้น จึงอาจทำให้ปังป๊อปนิ่มเร็วขึ้น สูตรนี้เป็นสูตรทดลอง ต้องทดสอบความกรอบและความปลอดภัยหลังเก็บจริงก่อนวางขายนอกตู้เย็น.'}
 ];
 let guideCurrent=0;
+let guideEditing=false;
+let guideDraft=null;
+try{const savedGuides=JSON.parse(localStorage.getItem('pangpopGuides')||'null');if(Array.isArray(savedGuides)&&savedGuides.length===guides.length)guides.splice(0,guides.length,...savedGuides)}catch(e){}
 function renderGuide(){
- $('guideTabs').innerHTML=guides.map((g,i)=>`<button class="tab ${i===guideCurrent?'active':''}" data-guide="${i}">${esc(g.title)}</button>`).join('');
- document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{guideCurrent=+b.dataset.guide;renderGuide()});
  const g=guides[guideCurrent];
- $('guideContent').innerHTML=`<h2>${esc(g.title)} <span class="note">${esc(g.subtitle)}</span></h2><div class="guide-grid"><div class="guide-box"><h3>🧺 วัตถุดิบ</h3><table><tbody>${g.ingredients.map(x=>`<tr><td>${esc(x[0])}</td><td class="num"><b>${esc(x[1])}</b></td></tr>`).join('')}</tbody></table><h3 style="margin-top:18px">🍳 อุปกรณ์</h3><ul><li>กระทะก้นหนาหรือเทฟลอน</li><li>ตะหลิวซิลิโคนหรือไม้</li><li>ถาดและกระดาษรองอบ</li><li>ภาชนะสำหรับพักขนม</li></ul></div><div class="guide-box"><h3>👩‍🍳 วิธีทำทีละขั้นตอน</h3>${g.steps.map((x,i)=>`<div class="guide-step"><b>${i+1}.</b> ${esc(x)}</div>`).join('')}</div></div><div class="guide-warning"><b>ข้อควรระวังและการเก็บรักษา</b><br>${esc(g.warning)} เก็บในภาชนะปิดสนิทที่แห้งและสะอาดหลังเย็นสนิทเท่านั้น อย่าระบุวันหมดอายุจนกว่าจะทดสอบผลิตภัณฑ์จริง</div><div class="guide-actions"><button class="btn green" id="useGuideRecipe">เปิดสูตรนี้ในหน้าคำนวณต้นทุน</button></div>`;
+ $('guideTabs').innerHTML=guides.map((item,i)=>`<button class="tab ${i===guideCurrent?'active':''}" data-guide="${i}">${esc(item.title)}</button>`).join('');
+ document.querySelectorAll('[data-guide]').forEach(b=>b.onclick=()=>{guideCurrent=+b.dataset.guide;guideEditing=false;guideDraft=null;renderGuide()});
+ if(guideEditing){
+  const d=guideDraft;
+  $('guideContent').innerHTML=`<h2>แก้ไขสูตร: ${esc(g.title)}</h2>
+  <div class="guide-box">
+   <div class="field"><label>ชื่อสูตร</label><input id="editGuideTitle" value="${esc(d.title)}"></div>
+   <div class="field" style="margin-top:10px"><label>คำอธิบายสูตร</label><input id="editGuideSubtitle" value="${esc(d.subtitle)}"></div>
+   <div class="field" style="margin-top:10px"><label>วัตถุดิบ (พิมพ์ 1 รายการต่อ 1 บรรทัด รูปแบบ ชื่อวัตถุดิบ | ปริมาณ)</label><textarea id="editGuideIngredients" rows="7" style="width:100%;padding:10px;border:1px solid #ddcbb8;border-radius:9px;font:inherit">${esc(d.ingredients.map(x=>x[0]+' | '+x[1]).join('\n'))}</textarea></div>
+   <div class="field" style="margin-top:10px"><label>วิธีทำ (1 ขั้นตอนต่อ 1 บรรทัด)</label><textarea id="editGuideSteps" rows="9" style="width:100%;padding:10px;border:1px solid #ddcbb8;border-radius:9px;font:inherit">${esc(d.steps.join('\n'))}</textarea></div>
+   <div class="field" style="margin-top:10px"><label>ข้อควรระวังและการเก็บรักษา</label><textarea id="editGuideWarning" rows="4" style="width:100%;padding:10px;border:1px solid #ddcbb8;border-radius:9px;font:inherit">${esc(d.warning)}</textarea></div>
+   <div class="actions"><button class="btn green" id="saveGuideEdits">บันทึกการแก้ไข</button><button class="btn secondary" id="cancelGuideEdits">ยกเลิก</button></div>
+   <p class="note">สูตรที่แก้ไขจะบันทึกไว้ในเบราว์เซอร์เครื่องนี้ ไม่ได้ซิงก์ข้ามอุปกรณ์</p>
+  </div>`;
+  $('saveGuideEdits').onclick=()=>{
+   const title=$('editGuideTitle').value.trim();
+   const ingredients=$('editGuideIngredients').value.split('\n').map(line=>line.trim()).filter(Boolean).map(line=>{const p=line.split('|');return [p.shift().trim(),p.join('|').trim()]});
+   const steps=$('editGuideSteps').value.split('\n').map(x=>x.trim()).filter(Boolean);
+   if(!title||!ingredients.length||!steps.length){alert('กรุณาใส่ชื่อสูตร วัตถุดิบ และวิธีทำให้ครบ');return}
+   guides[guideCurrent]={...guides[guideCurrent],title,subtitle:$('editGuideSubtitle').value.trim(),ingredients,steps,warning:$('editGuideWarning').value.trim()};
+   localStorage.setItem('pangpopGuides',JSON.stringify(guides));guideEditing=false;guideDraft=null;renderGuide();alert('บันทึกสูตรเรียบร้อยแล้ว');
+  };
+  $('cancelGuideEdits').onclick=()=>{guideEditing=false;guideDraft=null;renderGuide()};
+  return;
+ }
+ $('guideContent').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h2>${esc(g.title)} <span class="note">${esc(g.subtitle)}</span></h2><button class="btn secondary" id="editGuideButton">✏️ แก้ไขสูตรนี้</button></div><div class="guide-grid"><div class="guide-box"><h3>🧺 วัตถุดิบ</h3><table><tbody>${g.ingredients.map(x=>`<tr><td>${esc(x[0])}</td><td class="num"><b>${esc(x[1])}</b></td></tr>`).join('')}</tbody></table><h3 style="margin-top:18px">🍳 อุปกรณ์</h3><ul><li>กระทะก้นหนาหรือเทฟลอน</li><li>ตะหลิวซิลิโคนหรือไม้</li><li>ถาดและกระดาษรองอบ</li><li>ภาชนะสำหรับพักขนม</li></ul></div><div class="guide-box"><h3>👩‍🍳 วิธีทำทีละขั้นตอน</h3>${g.steps.map((x,i)=>`<div class="guide-step"><b>${i+1}.</b> ${esc(x)}</div>`).join('')}</div></div><div class="guide-warning"><b>ข้อควรระวังและการเก็บรักษา</b><br>${esc(g.warning)} เก็บในภาชนะปิดสนิทที่แห้งและสะอาดหลังเย็นสนิทเท่านั้น อย่าระบุวันหมดอายุจนกว่าจะทดสอบผลิตภัณฑ์จริง</div><div class="guide-actions"><button class="btn green" id="useGuideRecipe">เปิดสูตรนี้ในหน้าคำนวณต้นทุน</button></div>`;
+ $('editGuideButton').onclick=()=>{guideDraft=JSON.parse(JSON.stringify(g));guideEditing=true;renderGuide()};
  $('useGuideRecipe').onclick=()=>{const idx=recipes.findIndex(r=>r.name.toLowerCase().includes(g.title.toLowerCase()));if(idx>=0){saveFields();current=idx;renderTabs();loadRecipe();$('guideView').classList.add('hidden');$('calcView').classList.remove('hidden');document.querySelectorAll('#mainTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.view==='calc'));}else alert('ไม่พบสูตรนี้ในหน้าคำนวณต้นทุน')};
 }
 function switchMainView(view){saveFields();persist();$('calcView').classList.toggle('hidden',view!=='calc');$('guideView').classList.toggle('hidden',view!=='guide');document.querySelectorAll('#mainTabs .tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='guide')renderGuide()}
